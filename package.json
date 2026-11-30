@@ -1,0 +1,64 @@
+{
+  "name": "questionnaire-answering-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fill security and vendor questionnaires from company documents, with citations and review flags.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "start": "node dist/main.js",
+    "start:dev": "npm run build && concurrently -k \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/main.js\"",
+    "worker": "node dist/worker/main.js",
+    "db:migrate": "node dist/commands.js migrate",
+    "kb:ingest": "node dist/commands.js ingest",
+    "jobs:recover": "node dist/commands.js recover",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run build && npm test",
+    "eval": "tsx evals/run-eval.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Monakairine/questionnaire-answering-service.git"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/swagger": "^11.0.0",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "pg": "^8.16.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "yauzl": "^3.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/testing": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.15.0",
+    "@types/supertest": "^6.0.0",
+    "@types/yauzl": "^2.10.0",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.10.1",
+    "supertest": "^7.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

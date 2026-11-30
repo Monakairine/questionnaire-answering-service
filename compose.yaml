@@ -1,0 +1,60 @@
+name: questionnaire-answering-service
+x-app: &app
+  build: .
+  environment: &env
+    DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/database
+    DATA_DIR: /data
+    HOST: 0.0.0.0
+    PORT: 8001
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+    API_TOKEN: ${API_TOKEN:-}
+  volumes:
+    - files:/data
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: database
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d database"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    <<: *app
+    command:
+      [
+        "sh",
+        "-c",
+        "node dist/commands.js migrate && node dist/commands.js ingest knowledgebase",
+      ]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  worker:
+    <<: *app
+    command: ["node", "dist/worker/main.js"]
+    restart: unless-stopped
+    stop_grace_period: 3m
+    depends_on:
+      init:
+        condition: service_completed_successfully
+volumes:
+  postgres-data:
+  files:
