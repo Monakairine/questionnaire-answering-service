@@ -4,6 +4,8 @@ Upload an Excel questionnaire, follow its progress and download a completed copy
 
 It runs a versioned knowledge base, a PostgreSQL job queue, a separate worker and per-question checkpoints. It is a local, single-tenant demonstration, not a production deployment.
 
+[questionnaire-answerer-langgraph](https://github.com/Monakairine/questionnaire-answerer-langgraph) solves the same problem as a study of LangGraph. It is a CLI in which each question runs as a LangGraph graph, and it adds an evaluation set of 20 hand-written questions that measures answer quality.
+
 ## Architecture
 
 ```text
